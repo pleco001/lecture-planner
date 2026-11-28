@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="강의계획">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.png">
+<title>강의계획</title>
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--line:#e3e6ee;--ink:#1f2430;--sub:#6a7182;--blue:#2f5bea;--blue-soft:#eef2fe;--orange:#e8962f;--orange-soft:#fff4e5;--green:#2e9e5b;--red:#d9453b;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;min-height:52px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line);-webkit-user-select:none;user-select:none}
+.logo{font-weight:800;font-size:16px;margin-right:8px;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--blue);display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;left:5px;right:5px;top:5px;height:2px;background:#fff;box-shadow:0 5px 0 #fff,0 10px 0 #fff}
+.top select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:160px}
+.sp{flex:1}
+.btn{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink)}
+.btn:hover{background:#f1f3f8}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#2449c7}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--sub)}
+.btn.ghost:hover{background:#eef0f5;color:var(--ink)}
+.btn.danger{color:var(--red)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;color:var(--sub)}
+.seg button.on{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.body{display:grid;grid-template-columns:280px 1fr;min-height:0}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.cinfo{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.cinfo h2{margin:0;font-size:17px}
+.cinfo p{margin:2px 0 10px;color:var(--sub);font-size:12.5px}
+.prog{height:6px;background:#edf0f5;border-radius:4px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--green);transition:width .3s}
+.progt{font-size:12px;color:var(--sub);margin-top:6px}
+.weeks{overflow:auto;padding:8px;flex:1}
+.wk{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;margin-bottom:2px}
+.wk:hover{background:#f3f5f9}
+.wk.on{background:var(--blue-soft)}
+.wk .no{width:34px;height:34px;border-radius:9px;background:#eef0f5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;color:#4a5163}
+.wk.on .no{background:var(--blue);color:#fff}
+.wk .no.exam{background:var(--orange-soft);color:var(--orange)}
+.wk.on .no.exam{background:var(--orange);color:#fff}
+.wk .tx{min-width:0;flex:1}
+.wk .tt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk .meta{font-size:11.5px;color:var(--sub);display:flex;gap:8px}
+.wk .ck{width:18px;height:18px;border-radius:50%;border:2px solid #cfd4df;flex:none}
+.wk .ck.on{background:var(--green);border-color:var(--green);position:relative}
+.wk .ck.on:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.main{overflow:auto;min-height:0}
+.wrap{max-width:900px;margin:0 auto;padding:24px 28px 60px}
+.whead{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:var(--blue);color:#fff;white-space:nowrap;margin-top:8px}
+.badge.exam{background:var(--orange)}
+.badge.ot{background:#6b59d6}
+.title-in{flex:1;font-size:24px;font-weight:800;border:1px solid transparent;border-radius:8px;padding:4px 8px;background:transparent;width:100%}
+.title-in:hover{border-color:var(--line)}
+.title-in:focus{outline:none;border-color:var(--blue);background:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px 2px}
+.row label{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.row select,.row input{border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff}
+.done-t{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 12px;background:#fff;color:var(--sub)}
+.done-t.on{background:#e8f6ee;border-color:#bfe5cf;color:var(--green);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.card h3 small{font-weight:400;color:var(--sub)}
+.card h3 .sp{flex:1}
+textarea.f,input.f{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfbfd;resize:vertical;line-height:1.55}
+textarea.f:focus,input.f:focus{outline:none;border-color:var(--blue);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfbfd}
+.ficon{width:32px;height:38px;border-radius:5px;display:flex;align-items:flex-end;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;padding-bottom:5px;flex:none}
+.ficon.pdf{background:#e2574c}.ficon.docx{background:#2b6cd4}.ficon.etc{background:#8a92a5}
+.fname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.fname:hover{color:var(--blue);text-decoration:underline}
+.ftag{font-size:11px;color:var(--sub);background:#eef0f5;border-radius:10px;padding:1px 7px}
+.empty{color:var(--sub);font-size:13px;padding:6px 2px}
+.drop{border:2px dashed #cdd3e0;border-radius:8px;padding:10px;text-align:center;color:var(--sub);font-size:12.5px;margin-top:8px}
+.drop.over{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+table.plan{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table.plan th,table.plan td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;font-size:13px}
+table.plan th{background:#f6f7fa;font-size:12px;color:var(--sub);font-weight:700}
+table.plan tr.click{cursor:pointer}
+table.plan tr.click:hover td{background:#f8f9fc}
+table.plan tr.exam td{background:var(--orange-soft)}
+.chip{font-size:11px;padding:1px 7px;border-radius:10px;background:#eef0f5;color:#4a5163;white-space:nowrap}
+.chip.exam{background:var(--orange);color:#fff}.chip.ot{background:#6b59d6;color:#fff}.chip.off{background:#9aa1b0;color:#fff}
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,35,.35);display:flex;align-items:center;justify-content:center;z-index:10}
+.modal{background:#fff;border-radius:14px;width:460px;max-width:92vw;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 14px}
+.modal .fld{margin-bottom:10px}
+.modal .fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.modal .acts .left{margin-right:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2430;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.saved{font-size:12px;color:var(--sub)}
+.menuBtn{display:none;width:38px;height:34px;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,24,35,.35);z-index:15;display:flex;align-items:flex-end}
+.sheet{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom))}
+.sheet button{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 10px;font-size:16px;border-bottom:1px solid var(--line)}
+.sheet button:last-child{border-bottom:0;color:var(--sub);text-align:center}
+.viewer{position:fixed;inset:0;background:#fff;z-index:18;display:flex;flex-direction:column}
+.viewer .vbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.viewer .vbar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer iframe,.viewer img{flex:1;width:100%;border:0;object-fit:contain;background:#f4f5f8}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#1f2430;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;z-index:12;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.install b{color:#9fb7ff}.install button{background:none;border:0;color:#9fa6b8;font-size:20px}
+.plan-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .app>*,.body,.side,.main,.wrap,.card,.weeks{min-width:0;max-width:100%}
+  .top{gap:6px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .logo{font-size:0;margin-right:0;gap:0}.logo i{width:26px;height:26px}
+  #addCourse,#editCourse,#backup,#restore,.saved{display:none}
+  .menuBtn{display:inline-flex}
+  .top select{min-width:0;flex:1;font-size:16px}
+  .seg button{padding:6px 9px;font-size:13px}
+  .body{display:flex;flex-direction:column;min-height:0}
+  .side{border-right:0;border-bottom:1px solid var(--line);flex:none}
+  .cinfo{padding:8px 12px 4px;border-bottom:0}.cinfo h2,.cinfo p{display:none}.progt{margin-top:3px;font-size:11.5px}
+  .weeks{display:flex;overflow-x:auto;padding:6px 10px 8px;gap:6px;flex:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .weeks::-webkit-scrollbar{display:none}
+  .wk{flex:none;margin:0;padding:4px 2px;flex-direction:column;gap:4px;width:50px}
+  .wk .tx{display:none}
+  .wk .no{width:40px;height:40px;font-size:14px}
+  .wk .ck{width:10px;height:10px;border-width:2px}.wk .ck.on:after{display:none}
+  .main{flex:1;-webkit-overflow-scrolling:touch}
+  .wrap{padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+  .whead{gap:8px}.title-in{font-size:20px;padding:4px}
+  .badge{margin-top:6px}
+  .grid2{grid-template-columns:1fr}
+  .file{flex-wrap:wrap;gap:6px 10px}.fname{flex-basis:calc(100% - 50px)}
+  .file .btn{padding:6px 10px}
+  .drop{display:none}
+  input,textarea,select{font-size:16px!important}
+  .modal{padding:18px 16px}
+  table.plan{min-width:720px}
+}
+@media print{.top,.side,.noprint{display:none!important}.body{display:block}.main{overflow:visible}.app{display:block;height:auto}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo"><i></i>강의계획</div>
+    <select id="courseSel" title="과목 선택"></select>
+    <button class="btn sm" id="addCourse">+ 과목</button>
+    <button class="btn sm" id="editCourse">과목 설정</button>
+    <div class="sp"></div>
+    <span class="saved" id="saved"></span>
+    <div class="seg"><button id="vWeek" class="on">주차별</button><button id="vPlan">전체 계획표</button></div>
+    <button class="btn sm ghost" id="backup" title="모든 데이터를 파일로 저장">백업</button>
+    <button class="btn sm ghost" id="restore" title="백업 파일 불러오기">복원</button>
+    <button class="btn menuBtn" id="menuBtn" aria-label="메뉴">⋯</button>
+  </div>
+  <div class="body">
+    <aside class="side">
+      <div class="cinfo"><h2 id="cName"></h2><p id="cSub"></p><div class="prog"><b id="progBar"></b></div><div class="progt" id="progT"></div></div>
+      <div class="weeks" id="weekList"></div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="webFile" multiple style="display:none">
+<div id="installHint"></div>
+<input type="file" id="webJson" accept=".json" style="display:none">
+<script>
+const DEFAULT_DATA = {"version": 1, "active": "c1", "courses": [{"id": "c1", "name": "표현기법", "subtitle": "웹툰 연출기법 — 웹툰 화면 연출법", "professor": "", "email": "", "semester": "", "weeks": [{"n": 1, "type": "ot", "topic": "오리엔테이션", "date": "", "goals": ["수업 목표와 평가 방법을 이해한다.", "웹툰 연출이 무엇인지, 출판만화와 세로 스크롤의 차이를 안다."], "content": "수업 소개, 평가 방법 안내. 웹툰 연출이란 무엇인가, 출판만화와 세로 스크롤 비교", "practice": "", "homework": "좋아하는 웹툰 1화 분석 감상문", "due": "", "link": "", "memo": "", "done": false, "files": []}, {"n": 2, "type": "lecture", "topic": "세로 스크롤의 문법", "date": "", "goals": ["세로 스크롤 웹툰과 출판만화의 화면 읽기 방식 차이를 설명할 수 있다.", "컷 사이 여백이 독자가 느끼는 시간을 만든다는 것을 이해한다.", "컷의 세로 길이와 폭으로 장면의 분위기를 조절할 수 있다.", "모바일 화면에서 읽기 좋은 캔버스 규격과 가독성 기준을 안다."], "content": "컷과 여백, 스크롤 길이로 시간 조절하기, 컷 모양이 만드는 분위기, 모바일 화면 비율과 가독성", "practice": "예제: 같은 장면을 여백만 다르게 A·B·C 비교", "homework": "여백으로 시간 만들기 — 같은 장면을 여백 길이만 다르게 3가지 버전으로 구성", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "02주차_학습자료.pdf", "path": "materials/02주차_학습자료.pdf", "kind": "builtin"}, {"name": "02주차_학습자료.docx", "path": "materials/02주차_학습자료.docx", "kind": "builtin"}, {"name": "02주차_과제.pdf", "path": "materials/02주차_과제.pdf", "kind": "builtin"}, {"name": "02주차_과제.docx", "path": "materials/02주차_과제.docx", "kind": "builtin"}]}, {"n": 3, "type": "lecture", "topic": "샷 사이즈와 구도", "date": "", "goals": ["다섯 가지 기본 샷 사이즈를 구분하고 각각의 역할을 설명할 수 있다.", "장면의 목적에 맞는 샷 사이즈를 고를 수 있다.", "삼분할과 화면의 무게 중심을 이용해 안정적인 구도를 만들 수 있다."], "content": "샷 사이즈란, 샷 사이즈를 고르는 기준, 구도: 삼분할과 무게 중심, 한 장면을 샷으로 나누기", "practice": "예제: 한 장면을 샷으로 나누기", "homework": "샷 사이즈 6종 그리기 — 같은 인물·같은 장소를 샷 사이즈만 바꿔 그리기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "03주차_학습자료.pdf", "path": "materials/03주차_학습자료.pdf", "kind": "builtin"}, {"name": "03주차_학습자료.docx", "path": "materials/03주차_학습자료.docx", "kind": "builtin"}, {"name": "03주차_과제.pdf", "path": "materials/03주차_과제.pdf", "kind": "builtin"}, {"name": "03주차_과제.docx", "path": "materials/03주차_과제.docx", "kind": "builtin"}]}, {"n": 4, "type": "lecture", "topic": "카메라 앵글과 시점", "date": "", "goals": ["하이·아이 레벨·로우 앵글과 버즈아이 뷰를 구분할 수 있다.", "앵글이 인물의 힘과 감정에 주는 효과를 설명할 수 있다.", "1인칭 시점(POV) 컷을 연출에 활용할 수 있다."], "content": "카메라 앵글의 종류, 시점: 누구의 눈으로 보는가, 앵글을 쓸 때 원칙, 앵글로 관계 바꾸기", "practice": "예제: 앵글로 관계 바꾸기", "homework": "한 인물을 앵글 5가지로 — 같은 순간을 앵글만 바꿔 그리고 느낌 비교하기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "04주차_학습자료.pdf", "path": "materials/04주차_학습자료.pdf", "kind": "builtin"}, {"name": "04주차_학습자료.docx", "path": "materials/04주차_학습자료.docx", "kind": "builtin"}, {"name": "04주차_과제.pdf", "path": "materials/04주차_과제.pdf", "kind": "builtin"}, {"name": "04주차_과제.docx", "path": "materials/04주차_과제.docx", "kind": "builtin"}]}, {"n": 5, "type": "lecture", "topic": "시선 흐름과 텍스트 배치", "date": "", "goals": ["세로 스크롤에서 독자의 시선이 움직이는 순서를 이해한다.", "말풍선을 읽는 순서대로 배치할 수 있다.", "대사량과 말풍선 크기를 화면에 맞게 조절할 수 있다."], "content": "세로 스크롤의 시선 흐름, 말풍선 배치 원칙, 텍스트의 종류와 모양, 대사량 조절, 대사 장면 다시 배치하기", "practice": "예제: 대사 장면 다시 배치하기", "homework": "대사 장면 말풍선 배치 — 두 인물의 대화를 읽기 쉽게 배치하기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "05주차_학습자료.pdf", "path": "materials/05주차_학습자료.pdf", "kind": "builtin"}, {"name": "05주차_학습자료.docx", "path": "materials/05주차_학습자료.docx", "kind": "builtin"}, {"name": "05주차_과제.pdf", "path": "materials/05주차_과제.pdf", "kind": "builtin"}, {"name": "05주차_과제.docx", "path": "materials/05주차_과제.docx", "kind": "builtin"}]}, {"n": 6, "type": "lecture", "topic": "컷 전환과 연속성", "date": "", "goals": ["180도 법칙을 이해하고 대화·대치 장면에서 지킬 수 있다.", "동작이 컷을 넘어 자연스럽게 이어지도록 연결할 수 있다.", "장면 전환 방식(직접 전환, 페이드, 매치컷)을 구분해 쓸 수 있다."], "content": "180도 법칙, 동작의 연결, 장면 전환의 방식, 매치컷으로 시간 넘기기", "practice": "예제: 매치컷으로 시간 넘기기", "homework": "장면 전환 3종 콘티 — 세 가지 전환 방식을 직접 연출하기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "06주차_학습자료.pdf", "path": "materials/06주차_학습자료.pdf", "kind": "builtin"}, {"name": "06주차_학습자료.docx", "path": "materials/06주차_학습자료.docx", "kind": "builtin"}, {"name": "06주차_과제.pdf", "path": "materials/06주차_과제.pdf", "kind": "builtin"}, {"name": "06주차_과제.docx", "path": "materials/06주차_과제.docx", "kind": "builtin"}]}, {"n": 7, "type": "lecture", "topic": "콘티 작업법", "date": "", "goals": ["시놉시스에서 콘티까지 이어지는 작업 순서를 이해한다.", "시나리오를 읽고 컷 목록을 만들 수 있다.", "러프 콘티를 작성하고 휴대폰으로 검토하는 습관을 들인다."], "content": "콘티란, 작업 순서, 러프 콘티 그리는 법, 시나리오를 컷 목록으로", "practice": "예제: 시나리오를 컷 목록으로", "homework": "짧은 장면 콘티 1편 — 시놉시스 → 컷 목록 → 러프 콘티까지 한 번에", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "07주차_학습자료.pdf", "path": "materials/07주차_학습자료.pdf", "kind": "builtin"}, {"name": "07주차_학습자료.docx", "path": "materials/07주차_학습자료.docx", "kind": "builtin"}, {"name": "07주차_과제.pdf", "path": "materials/07주차_과제.pdf", "kind": "builtin"}, {"name": "07주차_과제.docx", "path": "materials/07주차_과제.docx", "kind": "builtin"}]}, {"n": 8, "type": "lecture", "topic": "연출의 리듬과 호흡", "date": "", "goals": ["장면 안에서 긴장과 이완이 만드는 리듬을 이해한다.", "정적인 컷과 동적인 컷을 섞어 강약을 만들 수 있다.", "컷 크기·여백·컷 수로 장면의 속도를 조절할 수 있다."], "content": "리듬이란, 리듬을 만드는 도구, 정적인 컷과 동적인 컷, 한 화 안의 큰 리듬, 같은 장면, 다른 리듬", "practice": "예제: 같은 장면, 다른 리듬", "homework": "콘티 리듬 재구성 — 7주차 콘티를 리듬만 바꿔 다시 짜기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "08주차_학습자료.pdf", "path": "materials/08주차_학습자료.pdf", "kind": "builtin"}, {"name": "08주차_학습자료.docx", "path": "materials/08주차_학습자료.docx", "kind": "builtin"}, {"name": "08주차_과제.pdf", "path": "materials/08주차_과제.pdf", "kind": "builtin"}, {"name": "08주차_과제.docx", "path": "materials/08주차_과제.docx", "kind": "builtin"}]}, {"n": 9, "type": "exam", "topic": "중간고사", "date": "", "goals": [], "content": "", "practice": "", "homework": "", "due": "", "link": "", "memo": "시험 내용은 직접 입력하세요.", "done": false, "files": []}, {"n": 10, "type": "lecture", "topic": "감정 연출", "date": "", "goals": ["클로즈업과 표정 연출로 감정을 전달할 수 있다.", "배경 생략과 상징적 배경을 감정 표현에 활용할 수 있다.", "대사 없이 감정을 보여주는 장면을 설계할 수 있다."], "content": "감정은 얼굴에서 시작한다, 표정을 읽히게 하는 요소, 배경으로 감정 표현하기, 말하지 않고 보여주기, 이별 통보 장면", "practice": "예제: 이별 통보 장면", "homework": "감정 고조 장면 연출 — 대사를 최소화하고 화면으로 감정 쌓기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "10주차_학습자료.pdf", "path": "materials/10주차_학습자료.pdf", "kind": "builtin"}, {"name": "10주차_학습자료.docx", "path": "materials/10주차_학습자료.docx", "kind": "builtin"}, {"name": "10주차_과제.pdf", "path": "materials/10주차_과제.pdf", "kind": "builtin"}, {"name": "10주차_과제.docx", "path": "materials/10주차_과제.docx", "kind": "builtin"}]}, {"n": 11, "type": "lecture", "topic": "액션 연출", "date": "", "goals": ["속도선, 집중선 등 효과선의 종류와 쓰임을 안다.", "효과음을 그림의 일부로 디자인할 수 있다.", "준비-동작-결과로 액션을 나눠 세로 스크롤에 배치할 수 있다."], "content": "효과선과 효과음, 액션을 나누는 법: 준비 - 동작 - 결과, 세로 스크롤에서의 액션, 효과음 디자인, 한 방의 펀치를 6컷으로", "practice": "예제: 한 방의 펀치를 6컷으로", "homework": "액션 시퀀스 10컷 — 준비-동작-결과가 살아 있는 액션 장면", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "11주차_학습자료.pdf", "path": "materials/11주차_학습자료.pdf", "kind": "builtin"}, {"name": "11주차_학습자료.docx", "path": "materials/11주차_학습자료.docx", "kind": "builtin"}, {"name": "11주차_과제.pdf", "path": "materials/11주차_과제.pdf", "kind": "builtin"}, {"name": "11주차_과제.docx", "path": "materials/11주차_과제.docx", "kind": "builtin"}]}, {"n": 12, "type": "lecture", "topic": "색채·조명·톤 연출", "date": "", "goals": ["색이 장면의 분위기와 감정에 주는 효과를 설명할 수 있다.", "명암 대비와 빛의 방향으로 긴장감을 조절할 수 있다.", "회상·꿈 등 특수 장면을 톤으로 구분할 수 있다."], "content": "색은 장면의 온도다, 빛의 방향, 장면을 구분하는 톤, 한 화의 색 계획(컬러 스크립트), 같은 장면, 두 가지 색 설정", "practice": "예제: 같은 장면, 두 가지 색 설정", "homework": "한 장면, 두 가지 색 설정 — 같은 선화에 색과 빛만 바꿔 분위기 비교하기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "12주차_학습자료.pdf", "path": "materials/12주차_학습자료.pdf", "kind": "builtin"}, {"name": "12주차_학습자료.docx", "path": "materials/12주차_학습자료.docx", "kind": "builtin"}, {"name": "12주차_과제.pdf", "path": "materials/12주차_과제.pdf", "kind": "builtin"}, {"name": "12주차_과제.docx", "path": "materials/12주차_과제.docx", "kind": "builtin"}]}, {"n": 13, "type": "lecture", "topic": "도입과 엔딩 연출", "date": "", "goals": ["1화 도입부에서 독자를 붙잡는 방법을 안다.", "다음 화를 보게 만드는 엔딩 컷(클리프행어)을 설계할 수 있다.", "장르별로 다른 연출 방식을 비교할 수 있다."], "content": "한 화의 흐름, 도입 훅의 종류, 엔딩 컷(클리프행어), 장르별 연출 비교, 같은 1화, 다른 도입", "practice": "예제: 같은 1화, 다른 도입", "homework": "1화 도입부와 엔딩 컷 콘티 — 첫 10컷과 마지막 컷을 설계하기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "13주차_학습자료.pdf", "path": "materials/13주차_학습자료.pdf", "kind": "builtin"}, {"name": "13주차_학습자료.docx", "path": "materials/13주차_학습자료.docx", "kind": "builtin"}, {"name": "13주차_과제.pdf", "path": "materials/13주차_과제.pdf", "kind": "builtin"}, {"name": "13주차_과제.docx", "path": "materials/13주차_과제.docx", "kind": "builtin"}]}, {"n": 14, "type": "lecture", "topic": "최종 작품 제작과 검수", "date": "", "goals": ["콘티부터 내보내기까지 원고 제작 단계를 이해한다.", "휴대폰 화면 기준으로 원고를 스스로 검수할 수 있다.", "지금까지 배운 연출 요소를 작품 전체에 고르게 적용할 수 있다."], "content": "원고 제작 단계, 휴대폰 검수 체크리스트, 내보내기 규격", "practice": "학습자료의 휴대폰 검수 체크리스트로 자기 원고 점검", "homework": "진행본 제출과 셀프 검수 — 작업 중인 원고를 검수표와 함께 점검받기", "due": "", "link": "", "memo": "", "done": false, "files": [{"name": "14주차_학습자료.pdf", "path": "materials/14주차_학습자료.pdf", "kind": "builtin"}, {"name": "14주차_학습자료.docx", "path": "materials/14주차_학습자료.docx", "kind": "builtin"}, {"name": "14주차_과제.pdf", "path": "materials/14주차_과제.pdf", "kind": "builtin"}, {"name": "14주차_과제.docx", "path": "materials/14주차_과제.docx", "kind": "builtin"}]}, {"n": 15, "type": "exam", "topic": "기말고사", "date": "", "goals": [], "content": "", "practice": "", "homework": "", "due": "", "link": "", "memo": "시험 내용은 직접 입력하세요.", "done": false, "files": []}]}]};
+const MAC = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge);
+const SERVER = !!window.__SERVER__;           // Windows 앱 (로컬 서버 + Edge 창)
+const NATIVE = MAC || SERVER;
+const REVEAL_LABEL = MAC ? "Finder" : "폴더에서 보기";
+let DB = null, view = "week", cur = 1;
+const cbs = {}; let cbId = 0;
+function native(action, payload = {}) {
+  if (SERVER) {
+    return fetch("/api?t=" + window.__TOKEN__, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...payload }) })
+      .then(r => r.json()).catch(() => ({ ok: false }));
+  }
+  return new Promise(res => { const id = ++cbId; cbs[id] = res; window.webkit.messageHandlers.bridge.postMessage({ action, id, ...payload }); });
+}
+window.nativeCallback = (id, result) => { if (cbs[id]) { cbs[id](result); delete cbs[id]; } };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+// ---------- 기기 안 파일 저장소 (IndexedDB) ----------
+const IDB = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("lecturePlannerFiles", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("files", mode); const st = t.objectStore("files"); let out; const q = fn(st); if (q) q.onsuccess = () => out = q.result; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }); },
+  put(id, v) { return this.tx("readwrite", st => st.put(v, id)); },
+  get(id) { return this.tx("readonly", st => st.get(id)); },
+  del(id) { return this.tx("readwrite", st => st.delete(id)); }
+};
+const MIME = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", json: "application/json" };
+async function fileBlob(f) {
+  if (f.path && f.path.startsWith("idb:")) { const v = await IDB.get(f.path.slice(4)); return v ? v.blob : null; }
+  if (f.url) return await (await fetch(f.url)).blob();
+  try { const r = await fetch(f.path); return r.ok ? await r.blob() : null; } catch (e) { return null; }
+}
+async function shareBlob(blob, name) {
+  const type = blob.type || MIME[name.split(".").pop().toLowerCase()] || "application/octet-stream";
+  const file = new File([blob], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === "AbortError") return false; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000); return true;
+}
+function viewer(blob, name) {
+  const url = URL.createObjectURL(blob), isImg = /^image\//.test(blob.type);
+  const v = document.createElement("div"); v.className = "viewer";
+  v.innerHTML = `<div class="vbar"><button class="btn sm" data-close>닫기</button><b></b><button class="btn sm pri" data-share>공유 · 다른 앱</button></div>` + (isImg ? `<img alt="">` : `<iframe title="미리보기"></iframe>`);
+  v.querySelector("b").textContent = name;
+  (v.querySelector("img") || v.querySelector("iframe")).src = url;
+  v.querySelector("[data-close]").onclick = () => { v.remove(); URL.revokeObjectURL(url); };
+  v.querySelector("[data-share]").onclick = () => shareBlob(blob, name);
+  document.body.appendChild(v);
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800); }
+
+// ---------- data ----------
+function load() {
+  let saved = window.__SAVED__ || null;
+  if (!saved && !NATIVE) { try { saved = JSON.parse(localStorage.getItem("lecturePlanner") || "null"); } catch (e) { } }
+  DB = saved && saved.courses ? saved : clone(DEFAULT_DATA);
+}
+let saveT = null;
+function save(now) {
+  $("#saved").textContent = "저장 중…";
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    const s = JSON.stringify(DB);
+    if (NATIVE) await native("save", { data: s }); else { try { localStorage.setItem("lecturePlanner", s); } catch (e) { } }
+    const d = new Date(); $("#saved").textContent = `저장됨 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }, now ? 0 : 250);
+}
+const course = () => DB.courses.find(c => c.id === DB.active) || DB.courses[0];
+const week = n => course().weeks.find(w => w.n === n);
+const TYPES = { lecture: "강의", ot: "OT", exam: "시험", off: "휴강", etc: "기타" };
+function blankWeek(n, type = "lecture", topic = "") { return { n, type, topic, date: "", goals: [], content: "", practice: "", homework: "", due: "", link: "", memo: "", done: false, files: [] }; }
+function newCourse(name) {
+  const weeks = []; for (let n = 1; n <= 15; n++) weeks.push(blankWeek(n));
+  weeks[0].type = "ot"; weeks[0].topic = "오리엔테이션";
+  weeks[8].type = "exam"; weeks[8].topic = "중간고사"; weeks[14].type = "exam"; weeks[14].topic = "기말고사";
+  return { id: "c" + Date.now(), name, subtitle: "", professor: "", email: "", semester: "", start: "", weeks };
+}
+
+// ---------- render ----------
+function renderTop() {
+  $("#courseSel").innerHTML = DB.courses.map(c => `<option value="${c.id}" ${c.id === DB.active ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  const c = course(); $("#cName").textContent = c.name; $("#cSub").textContent = [c.subtitle, c.semester, c.professor && c.professor + " 교수"].filter(Boolean).join(" · ") || "과목 설정에서 정보를 입력하세요";
+  const done = c.weeks.filter(w => w.done).length;
+  $("#progBar").style.width = (done / c.weeks.length * 100) + "%";
+  $("#progT").textContent = `수업 완료 ${done} / ${c.weeks.length}주`;
+  $("#vWeek").classList.toggle("on", view === "week"); $("#vPlan").classList.toggle("on", view === "plan");
+}
+function renderList() {
+  $("#weekList").innerHTML = course().weeks.map(w => `
+   <div class="wk ${w.n === cur && view === "week" ? "on" : ""}" data-n="${w.n}">
+     <div class="no ${w.type === "exam" ? "exam" : ""}">${w.n}</div>
+     <div class="tx"><div class="tt">${esc(w.topic) || "<span style='color:#9aa1b0'>주제 미정</span>"}</div>
+       <div class="meta">${w.type !== "lecture" ? `<span>${TYPES[w.type]}</span>` : ""}${w.date ? `<span>${fmtDate(w.date)}</span>` : ""}${w.files.length ? `<span>자료 ${w.files.length}</span>` : ""}</div></div>
+     <div class="ck ${w.done ? "on" : ""}" data-done="${w.n}" title="수업 완료 표시"></div>
+   </div>`).join("");
+}
+function fmtDate(d) { if (!d) return ""; const t = new Date(d + "T00:00"); return `${t.getMonth() + 1}/${t.getDate()}(${"일월화수목금토"[t.getDay()]})`; }
+function ext(n) { const e = n.split(".").pop().toLowerCase(); return e === "pdf" ? "pdf" : (e === "docx" || e === "doc") ? "docx" : "etc"; }
+function showCurChip() { const el = document.querySelector(".wk.on"); if (el && window.matchMedia("(max-width:760px)").matches) el.scrollIntoView({ block: "nearest", inline: "center" }); }
+function renderWeek() {
+  const w = week(cur); if (!w) { cur = course().weeks[0].n; return renderWeek(); }
+  const badge = w.type === "exam" ? "exam" : w.type === "ot" ? "ot" : "";
+  $("#main").innerHTML = `<div class="wrap">
+   <div class="whead"><span class="badge ${badge}">${w.n}주차</span><input class="title-in" data-k="topic" value="${esc(w.topic)}" placeholder="이번 주 주제를 입력하세요"></div>
+   <div class="row">
+     <label>유형 <select data-k="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${w.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+     <label>수업일 <input type="date" data-k="date" value="${esc(w.date)}"></label>
+     <span class="sp"></span>
+     <button class="done-t ${w.done ? "on" : ""}" id="doneBtn">${w.done ? "✓ 수업 완료" : "수업 완료 표시"}</button>
+   </div>
+   <div class="card"><h3>학습 목표 <small>한 줄에 하나씩</small></h3><textarea class="f" rows="${Math.max(3, w.goals.length + 1)}" data-k="goals" placeholder="예) 세로 스크롤과 출판만화의 차이를 설명할 수 있다.">${esc(w.goals.join("\n"))}</textarea></div>
+   <div class="card"><h3>주요 내용</h3><textarea class="f" rows="3" data-k="content" placeholder="이번 주에 다룰 내용">${esc(w.content)}</textarea></div>
+   <div class="card"><h3>실습 · 활동</h3><textarea class="f" rows="2" data-k="practice" placeholder="수업 중 실습, 예제">${esc(w.practice)}</textarea></div>
+   <div class="card"><h3>과제</h3><textarea class="f" rows="2" data-k="homework" placeholder="과제 내용">${esc(w.homework)}</textarea>
+     <div class="grid2" style="margin-top:10px">
+       <div><div style="font-size:12px;color:var(--sub);margin-bottom:4px">제출 마감</div><input class="f" data-k="due" value="${esc(w.due)}" placeholder="예) 11/30(월) 23:59"></div>
+       <div><div style="font-size:12px;color:var(--sub);margin-bottom:4px">제출 링크 (구글 폼)</div><div style="display:flex;gap:6px"><input class="f" data-k="link" value="${esc(w.link)}" placeholder="https://forms.gle/..."><button class="btn sm" id="openLink">열기</button></div></div>
+     </div></div>
+   <div class="card"><h3>자료 파일 <small>학습자료 · 과제 · 참고자료</small><span class="sp"></span><button class="btn sm pri" id="addFile">+ 파일 추가</button></h3>
+     <div class="files">${w.files.length ? w.files.map((f, i) => `
+       <div class="file"><div class="ficon ${ext(f.name)}">${ext(f.name) === "etc" ? (f.name.split(".").pop() || "").toUpperCase().slice(0, 4) : ext(f.name).toUpperCase()}</div>
+        <div class="fname" data-open="${i}" title="열기">${esc(f.name)}</div>${f.kind === "builtin" ? `<span class="ftag">기본 제공</span>` : ""}
+        <button class="btn sm ghost" data-open="${i}">열기</button>
+        ${NATIVE ? `<button class="btn sm ghost" data-reveal="${i}">${REVEAL_LABEL}</button><button class="btn sm ghost" data-export="${i}">다른 곳에 저장</button>` : `<button class="btn sm ghost" data-share="${i}">공유</button>`}
+        <button class="btn sm ghost danger" data-del="${i}" title="목록에서 빼기">✕</button></div>`).join("") : `<div class="empty">아직 등록된 자료가 없습니다.</div>`}</div>
+     <div class="drop" id="drop">${NATIVE ? "파일을 여기로 끌어다 놓거나 [+ 파일 추가]를 누르세요" : "[+ 파일 추가]로 자료를 등록하세요"}</div></div>
+   <div class="card"><h3>메모</h3><textarea class="f" rows="3" data-k="memo" placeholder="수업 준비 메모, 준비물, 참고 작품 등">${esc(w.memo)}</textarea></div>
+   <div class="noprint" style="display:flex;justify-content:space-between;margin-top:16px">
+     <button class="btn" id="prevW" ${prevN() ? "" : "disabled"}>← 이전 주차</button>
+     <button class="btn" id="nextW" ${nextN() ? "" : "disabled"}>다음 주차 →</button></div>
+  </div>`;
+  bindWeek(w);
+}
+const prevN = () => { const ws = course().weeks, i = ws.findIndex(w => w.n === cur); return i > 0 ? ws[i - 1].n : null; };
+const nextN = () => { const ws = course().weeks, i = ws.findIndex(w => w.n === cur); return i < ws.length - 1 ? ws[i + 1].n : null; };
+function bindWeek(w) {
+  $("#main").querySelectorAll("[data-k]").forEach(el => {
+    el.addEventListener("input", () => {
+      const k = el.dataset.k; w[k] = k === "goals" ? el.value.split("\n").map(s => s.trim()).filter(Boolean) : el.value;
+      if (k === "topic" || k === "date") renderList();
+      save();
+    });
+    if (el.tagName === "SELECT") el.addEventListener("change", () => { w.type = el.value; save(true); renderList(); renderWeek(); });
+  });
+  $("#doneBtn").onclick = () => { w.done = !w.done; save(true); render(); };
+  $("#openLink").onclick = () => { if (!w.link) return toast("제출 링크를 먼저 입력하세요"); openURL(w.link); };
+  $("#prevW").onclick = () => { cur = prevN(); render(); $("#main").scrollTop = 0; };
+  $("#nextW").onclick = () => { cur = nextN(); render(); $("#main").scrollTop = 0; };
+  $("#addFile").onclick = () => addFiles(w);
+  $("#main").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openFile(w.files[+b.dataset.open]));
+  $("#main").querySelectorAll("[data-share]").forEach(b => b.onclick = async () => { const f = w.files[+b.dataset.share]; const bl = await fileBlob(f); if (!bl) return toast("파일을 찾을 수 없습니다"); shareBlob(bl, f.name); });
+  $("#main").querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => native("reveal", { file: w.files[+b.dataset.reveal] }));
+  $("#main").querySelectorAll("[data-export]").forEach(b => b.onclick = async () => { const r = await native("export", { file: w.files[+b.dataset.export] }); if (r && r.ok) toast("저장했습니다"); });
+  $("#main").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const f = w.files[+b.dataset.del]; if (!confirm(`'${f.name}'을(를) 목록에서 뺄까요?` + (f.kind === "builtin" ? "\n(기본 제공 파일은 앱 안에 그대로 남습니다)" : ""))) return;
+    if (f.path && f.path.startsWith("idb:")) IDB.del(f.path.slice(4)).catch(() => { }); w.files.splice(+b.dataset.del, 1); save(true); render();
+  });
+  const drop = $("#drop");
+  if (NATIVE) {
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", async e => {
+      e.preventDefault(); drop.classList.remove("over");
+      const items = [...e.dataTransfer.files]; if (!items.length) return;
+      for (const file of items) {
+        const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(file); });
+        const res = await native("storeData", { name: file.name, b64 });
+        if (res && res.ok) w.files.push({ name: file.name, path: res.path, kind: "user" });
+      }
+      save(true); render(); toast(`${items.length}개 파일을 추가했습니다`);
+    });
+  }
+}
+function renderPlan() {
+  const c = course();
+  $("#main").innerHTML = `<div class="wrap" style="max-width:1100px">
+   <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2 style="margin:0">${esc(c.name)} 전체 계획표</h2><span class="sp" style="flex:1"></span>
+     ${NATIVE ? `<button class="btn sm noprint" id="printBtn">인쇄 / PDF</button>` : `<button class="btn sm noprint" onclick="print()">인쇄</button>`}</div>
+   <p style="color:var(--sub);margin:0 0 14px">${esc([c.subtitle, c.semester, c.professor && c.professor + " 교수", c.email].filter(Boolean).join(" · "))}</p>
+   <div class="plan-scroll"><table class="plan"><tr><th style="width:56px">주차</th><th style="width:90px">수업일</th><th style="width:26%">주제</th><th>주요 내용</th><th style="width:24%">과제</th><th style="width:60px">자료</th><th style="width:50px">완료</th></tr>
+   ${c.weeks.map(w => `<tr class="click ${w.type === "exam" ? "exam" : ""}" data-go="${w.n}"><td><b>${w.n}주</b></td><td>${fmtDate(w.date)}</td>
+     <td><b>${esc(w.topic) || "-"}</b> ${w.type !== "lecture" ? `<span class="chip ${w.type}">${TYPES[w.type]}</span>` : ""}</td>
+     <td>${esc(w.content)}</td><td>${esc(w.homework)}${w.due ? `<div style="color:var(--sub);font-size:12px;margin-top:2px">마감 ${esc(w.due)}</div>` : ""}</td>
+     <td>${w.files.length || ""}</td><td>${w.done ? "✓" : ""}</td></tr>`).join("")}</table></div></div>`;
+  $("#main").querySelectorAll("[data-go]").forEach(r => r.onclick = () => { cur = +r.dataset.go; view = "week"; render(); });
+  const p = $("#printBtn"); if (p) p.onclick = () => MAC ? native("print") : window.print();
+}
+function render() { renderTop(); renderList(); view === "week" ? renderWeek() : renderPlan(); showCurChip(); }
+
+// ---------- files ----------
+async function openFile(f) {
+  if (NATIVE) { const r = await native("open", { file: f }); if (r && !r.ok) toast("파일을 찾을 수 없습니다"); }
+  else {
+    const ext = f.name.split(".").pop().toLowerCase();
+    if (f.kind === "builtin" && ext === "pdf") { const bl = await fileBlob(f); if (bl) return viewer(bl, f.name); }
+    const bl = await fileBlob(f); if (!bl) return toast("파일을 찾을 수 없습니다");
+    if (ext === "pdf" || /^image\//.test(bl.type) || ["png","jpg","jpeg","gif","webp"].includes(ext)) viewer(bl, f.name);
+    else shareBlob(bl, f.name);   // Word 등은 공유 시트로 → Word·파일 앱에서 열기
+  }
+}
+function openURL(u) { if (!/^https?:\/\//.test(u)) u = "https://" + u; NATIVE ? native("openURL", { url: u }) : window.open(u); }
+async function addFiles(w) {
+  if (NATIVE) {
+    const r = await native("pickFiles"); if (!r || !r.files || !r.files.length) return;
+    r.files.forEach(f => w.files.push({ name: f.name, path: f.path, kind: "user" })); save(true); render(); toast(`${r.files.length}개 파일을 추가했습니다`);
+  } else {
+    const inp = $("#webFile"); inp.value = "";
+    inp.onchange = async () => {
+      let n = 0;
+      for (const f of [...inp.files]) {
+        const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        try { await IDB.put(id, { name: f.name, type: f.type, blob: f }); w.files.push({ name: f.name, path: "idb:" + id, kind: "user" }); n++; }
+        catch (e) { toast("이 브라우저에서는 파일을 저장할 수 없습니다"); }
+      }
+      if (n) { save(true); render(); toast(`${n}개 파일을 추가했습니다`); }
+    };
+    inp.click();
+  }
+}
+
+// ---------- modals ----------
+function modal(html, onOk, extra) {
+  const bg = document.createElement("div"); bg.className = "modal-bg"; bg.innerHTML = `<div class="modal">${html}</div>`; document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.querySelector("[data-cancel]").onclick = close;
+  bg.querySelector("[data-ok]").onclick = () => { if (onOk(bg) !== false) close(); };
+  if (extra) extra(bg, close);
+  const f = bg.querySelector("input"); if (f) f.focus();
+}
+const fld = (id, label, val = "", type = "text", ph = "") => `<div class="fld"><label>${label}</label><input class="f" id="${id}" type="${type}" value="${esc(val)}" placeholder="${ph}"></div>`;
+function courseModal(isNew) {
+  const c = isNew ? null : course();
+  modal(`<h3>${isNew ? "새 과목 만들기" : "과목 설정"}</h3>
+    ${fld("m_name", "과목명", c?.name, "text", "예) 표현기법")}${fld("m_sub", "부제 / 주제", c?.subtitle, "text", "예) 웹툰 연출기법")}
+    ${fld("m_sem", "학기", c?.semester, "text", "예) 2027학년도 1학기")}
+    <div class="grid2">${fld("m_prof", "담당 교수", c?.professor)}${fld("m_mail", "이메일", c?.email)}</div>
+    ${fld("m_start", "개강일 (1주차 수업일)", c?.start || "", "date")}
+    <div style="font-size:12px;color:var(--sub);margin-top:-4px">개강일을 넣으면 15주 수업일을 1주 간격으로 자동으로 채웁니다.</div>
+    <div class="acts">${isNew ? "" : `<button class="btn danger left" data-delc>과목 삭제</button>`}<button class="btn" data-cancel>취소</button><button class="btn pri" data-ok>${isNew ? "만들기" : "저장"}</button></div>`,
+    bg => {
+      const name = bg.querySelector("#m_name").value.trim(); if (!name) { toast("과목명을 입력하세요"); return false; }
+      let t = c; if (isNew) { t = newCourse(name); DB.courses.push(t); DB.active = t.id; cur = 1; }
+      t.name = name; t.subtitle = bg.querySelector("#m_sub").value; t.semester = bg.querySelector("#m_sem").value;
+      t.professor = bg.querySelector("#m_prof").value; t.email = bg.querySelector("#m_mail").value;
+      const st = bg.querySelector("#m_start").value;
+      if (st && st !== t.start) { const d0 = new Date(st + "T00:00"); t.weeks.forEach((w, i) => { const d = new Date(d0); d.setDate(d.getDate() + 7 * i); w.date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }); }
+      t.start = st; save(true); render();
+    },
+    (bg, close) => { const d = bg.querySelector("[data-delc]"); if (d) d.onclick = () => {
+      if (DB.courses.length < 2) return toast("마지막 과목은 삭제할 수 없습니다");
+      if (!confirm(`'${c.name}' 과목과 모든 주차 내용을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+      DB.courses = DB.courses.filter(x => x.id !== c.id); DB.active = DB.courses[0].id; cur = 1; save(); close(); render(); } });
+}
+
+// ---------- backup ----------
+async function doBackup() {
+  const s = JSON.stringify(DB, null, 1);
+  if (NATIVE) { const r = await native("saveBackup", { data: s }); if (r && r.ok) toast("백업 파일을 저장했습니다"); }
+  else { const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    await shareBlob(new Blob([s], { type: "application/json" }), `강의계획_백업_${stamp}.json`); }
+}
+async function doRestore() {
+  const apply = s => { try { const d = JSON.parse(s); if (!d.courses) throw 0; if (!confirm("지금 데이터를 백업 파일 내용으로 바꿀까요?")) return; DB = d; cur = 1; save(true); render(); toast("복원했습니다"); } catch (e) { toast("올바른 백업 파일이 아닙니다"); } };
+  if (NATIVE) { const r = await native("openBackup"); if (r && r.data) apply(r.data); }
+  else { const inp = $("#webJson"); inp.value = ""; inp.onchange = () => { const fr = new FileReader(); fr.onload = () => apply(fr.result); fr.readAsText(inp.files[0]); }; inp.click(); }
+}
+
+// ---------- events ----------
+$("#weekList").addEventListener("click", e => {
+  const d = e.target.closest("[data-done]"); if (d) { const w = week(+d.dataset.done); w.done = !w.done; save(true); render(); return; }
+  const it = e.target.closest(".wk"); if (it) { cur = +it.dataset.n; view = "week"; render(); $("#main").scrollTop = 0; }
+});
+$("#courseSel").onchange = e => { DB.active = e.target.value; cur = course().weeks[0].n; save(); render(); };
+$("#addCourse").onclick = () => courseModal(true);
+$("#editCourse").onclick = () => courseModal(false);
+$("#vWeek").onclick = () => { view = "week"; render(); };
+$("#vPlan").onclick = () => { view = "plan"; render(); };
+$("#backup").onclick = doBackup; $("#restore").onclick = doRestore;
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(true); }
+  if (e.target.matches("input,textarea,select")) return;
+  if (e.key === "ArrowDown" && nextN()) { cur = nextN(); render(); } if (e.key === "ArrowUp" && prevN()) { cur = prevN(); render(); }
+});
+if (location.hash === "#plan") view = "plan"; if (/^#w\d+$/.test(location.hash)) cur = +location.hash.slice(2);
+document.addEventListener("dragover", e => e.preventDefault()); document.addEventListener("drop", e => e.preventDefault());
+window.__dump = () => JSON.stringify(DB);
+$("#menuBtn").onclick = () => {
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  bg.innerHTML = `<div class="sheet"><button data-a="add">+ 새 과목 만들기</button><button data-a="edit">과목 설정 (개강일·교수 정보)</button><button data-a="backup">백업 파일 저장 · 보내기</button><button data-a="restore">백업 파일에서 복원</button><button data-a="install">홈 화면에 설치하는 법</button><button data-a="x">닫기</button></div>`;
+  bg.onclick = e => {
+    const a = e.target.dataset && e.target.dataset.a; if (e.target !== bg && !a) return; bg.remove();
+    if (a === "add") courseModal(true); else if (a === "edit") courseModal(false); else if (a === "backup") doBackup(); else if (a === "restore") doRestore(); else if (a === "install") showInstall(true);
+  };
+  document.body.appendChild(bg);
+};
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+function showInstall(force) {
+  if (standalone && !force) return;
+  let seen = false; try { seen = localStorage.getItem("lp_install_seen") === "1"; } catch (e) { }
+  if (seen && !force) return;
+  const el = $("#installHint");
+  el.innerHTML = `<div class="install"><div>${standalone ? "이미 홈 화면 앱으로 실행 중이에요." : isIOS ? "Safari 아래쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼요." : "브라우저 메뉴의 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>로 설치할 수 있어요."}</div><button aria-label="닫기">×</button></div>`;
+  el.querySelector("button").onclick = () => { el.innerHTML = ""; try { localStorage.setItem("lp_install_seen", "1"); } catch (e) { } };
+}
+if (!MAC && !SERVER) {
+  setTimeout(() => showInstall(false), 1200);
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) navigator.serviceWorker.register("sw.js").catch(() => { });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(true); });
+}
+if (SERVER) {
+  setInterval(() => fetch("/api/alive?t=" + window.__TOKEN__).catch(() => { }), 20000);
+  window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api?t=" + window.__TOKEN__, JSON.stringify({ action: "save", data: JSON.stringify(DB) })); } catch (e) { } });
+}
+load(); render();
+</script>
+</body>
+</html>
