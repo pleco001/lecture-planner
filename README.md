@@ -7,5 +7,6 @@
 - sw.js: 오프라인 지원 (한 번 열면 인터넷 없이도 실행)
 - manifest.webmanifest, icons/: 앱 이름과 아이콘
 - materials/: 주차별 학습자료·과제 (PDF, Word)
+- manual/: 교수용 매뉴얼북 (manual-phone.pdf 휴대폰용, manual-a4.pdf 인쇄용)
 
 입력한 내용은 각 기기 안에만 저장됩니다. 이 저장소에는 올라가지 않습니다.
